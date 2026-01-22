@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تأكيد الحجز | فندق النخبة{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            
+            <div class="card border-0 shadow-lg overflow-hidden">
+                
+                <div class="card-header text-center py-4" style="background-color: var(--primary-dark); color: white;">
+                    <h3 class="mb-0 fw-bold" style="color: var(--accent-gold);">
+                        <i class="fa-solid fa-calendar-check me-2"></i> تأكيد الحجز
+                    </h3>
+                    <p class="small opacity-75 mb-0 mt-1">أنت على بعد خطوة واحدة من إقامة فاخرة</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    
+                    <div class="d-flex align-items-center bg-light p-3 rounded-3 mb-4 border">
+                        {% if room.image %}
+                            <img src="{{ room.image.url }}" alt="{{ room.name }}" class="rounded-3 shadow-sm" style="width: 80px; height: 80px; object-fit: cover;">
+                        {% else %}
+                            <img src="{% static 'images/room-placeholder.jpg' %}" class="rounded-3 shadow-sm" style="width: 80px; height: 80px; object-fit: cover;">
+                        {% endif %}
+                        
+                        <div class="ms-3 flex-grow-1">
+                            <h5 class="mb-1 text-dark fw-bold">{{ room.name }}</h5>
+                            <span class="badge bg-secondary mb-1">{{ room.get_room_type_display }}</span>
+                            <div class="text-muted small">
+                                السعر لليلة: <span class="fw-bold text-primary fs-6">{{ room.price }} $</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="POST" class="needs-validation">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="check_in" class="form-label fw-bold text-muted">
+                                <i class="fa-solid fa-plane-arrival me-1"></i> تاريخ الوصول
+                            </label>
+                            <input type="date" id="check_in" name="check_in" class="form-control form-control-lg" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="check_out" class="form-label fw-bold text-muted">
+                                <i class="fa-solid fa-plane-departure me-1"></i> تاريخ المغادرة
+                            </label>
+                            <input type="date" id="check_out" name="check_out" class="form-control form-control-lg" required>
+                        </div>
+
+                        <div class="alert alert-info d-flex align-items-center py-2" role="alert">
+                            <i class="fa-solid fa-circle-info me-2"></i>
+                            <div class="small">
+                                سيتم حساب التكلفة الإجمالية تلقائياً بناءً على عدد الليالي.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                                <i class="fa-solid fa-check-circle me-2"></i> تأكيد وإتمام الحجز
+                            </button>
+                            <a href="{% url 'rooms' %}" class="btn btn-outline-secondary">
+                                إلغاء والعودة للقائمة
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

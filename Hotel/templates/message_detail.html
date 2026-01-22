@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تفاصيل الرسالة | فندق النخبة{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="card">
+        <div class="card-body">
+            <h4>{{ message.subject|default:'(بدون موضوع)' }}</h4>
+            <p class="small text-muted">من: {{ message.name }} &lt;{{ message.email }}&gt; — {{ message.sent_at|date:'Y-m-d H:i' }}</p>
+            <hr>
+            <p>{{ message.message }}</p>
+            <div class="mt-4">
+                <a href="{% url 'admin_messages' %}" class="btn btn-outline-secondary">رجوع</a>
+                <a href="{% url 'delete_message' message.id %}" class="btn btn-danger">حذف</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}إدارة الخدمات | فندق النخبة{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>قائمة الخدمات</h3>
+        <a href="{% url 'add_service' %}" class="btn btn-success">إضافة خدمة جديدة</a>
+    </div>
+
+    <div class="list-group">
+        {% for svc in services %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                        <i class="{{ svc.icon }} text-primary"></i>
+                    </div>
+                    <div>
+                        <strong class="d-block">{{ svc.title }}</strong>
+                        <div class="small text-muted">{{ svc.description|truncatechars:120 }}</div>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'edit_service' svc.id %}" class="btn btn-outline-primary btn-sm">تعديل</a>
+                    <a href="{% url 'delete_service' svc.id %}" class="btn btn-outline-danger btn-sm">حذف</a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="list-group-item text-center text-muted">لا توجد خدمات بعد</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

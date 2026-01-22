@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الرسائل الواردة | فندق النخبة{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h3 class="mb-4">الرسائل الواردة</h3>
+    <div class="list-group">
+        {% for msg in messages %}
+            <a href="{% url 'view_message' msg.id %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ msg.name }}</strong> — <span class="small text-muted">{{ msg.email }}</span>
+                    <div class="small text-muted">{{ msg.subject|default:'(بدون موضوع)' }}</div>
+                </div>
+                <div class="small text-muted">{{ msg.sent_at|date:'Y-m-d H:i' }}</div>
+            </a>
+        {% empty %}
+            <div class="list-group-item text-center text-muted">لا توجد رسائل</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

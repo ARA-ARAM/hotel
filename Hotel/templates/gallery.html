@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}معرض الصور | فندق النخبة{% endblock %}
+
+{% block content %}
+
+<div class="bg-light py-5">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold" style="color: var(--primary-dark);">جولة في فندقنا</h2>
+        <div style="width: 60px; height: 4px; background: var(--accent-gold); margin: 15px auto; border-radius: 2px;"></div>
+        <p class="lead text-muted">استكشف فخامة الغرف وروعة التصميم في كل زاوية</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    
+    <div class="row g-4">
+        
+        {% for room in rooms %}
+            {% if room.image %}
+            <div class="col-md-6 col-lg-4">
+                <div class="gallery-item position-relative overflow-hidden rounded-4 shadow-sm h-100">
+                    
+                    <a href="{{ room.image.url }}" target="_blank" class="text-decoration-none">
+                        
+                        <img src="{{ room.image.url }}" alt="{{ room.name }}" class="gallery-img w-100 h-100 object-fit-cover">
+                        
+                        <div class="overlay d-flex flex-column justify-content-end p-4">
+                            <h5 class="text-white fw-bold mb-1 transform-y">{{ room.name }}</h5>
+                            <p class="text-white-50 small mb-0 transform-y delay-100">
+                                <i class="fa-solid fa-camera me-1"></i> اضغط للتكبير
+                            </p>
+                        </div>
+                    </a>
+
+                </div>
+            </div>
+            {% endif %}
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="text-muted opacity-50 mb-3">
+                    <i class="fa-regular fa-images fa-4x"></i>
+                </div>
+                <h3>المعرض فارغ حالياً</h3>
+                <p class="text-muted">سيتم إضافة صور جديدة قريباً.</p>
+            </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}حجوزاتي | فندق النخبة{% endblock %}
+
+{% block content %}
+
+<div class="bg-light py-5">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold" style="color: var(--primary-dark);">سجل الحجوزات</h2>
+        <div style="width: 60px; height: 4px; background: var(--accent-gold); margin: 15px auto; border-radius: 2px;"></div>
+        <p class="lead text-muted">إدارة حجوزاتك السابقة والحالية بكل سهولة</p>
+    </div>
+</div>
+
+<div class="container py-5">
+
+    {% if bookings %}
+        <div class="card border-0 shadow-lg overflow-hidden rounded-4">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold" style="color: var(--primary-dark);">
+                        <i class="fa-solid fa-list-check me-2"></i> قائمة الحجوزات
+                    </h5>
+                    <span class="badge bg-primary rounded-pill px-3">العدد: {{ bookings.count }}</span>
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-center">
+                        <thead style="background-color: var(--primary-dark); color: white;">
+                            <tr>
+                                <th class="py-3">رقم الحجز</th>
+                                <th class="py-3 text-start ps-4">الغرفة</th>
+                                <th class="py-3">الوصول</th>
+                                <th class="py-3">المغادرة</th>
+                                <th class="py-3">تم الحجز في</th>
+                                <th class="py-3">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td class="fw-bold text-muted">#{{ booking.id }}</td>
+                                
+                                <td class="text-start ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="icon-circle bg-light text-primary rounded-circle p-2 me-2 d-none d-md-block">
+                                            <i class="fa-solid fa-bed"></i>
+                                        </div>
+                                        <div>
+                                            <span class="d-block fw-bold text-dark">{{ booking.room.name }}</span>
+                                            <small class="text-muted">{{ booking.room.get_room_type_display }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="fa-regular fa-calendar me-1"></i> {{ booking.check_in }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="fa-regular fa-calendar-check me-1"></i> {{ booking.check_out }}
+                                    </span>
+                                </td>
+                                
+                                <td class="text-muted small">
+                                    {{ booking.created_at|date:"Y-m-d" }}
+                                </td>
+
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+
+                                        <!-- زر التعديل -->
+                                        <a href="{% url 'edit_booking' booking.id %}"
+                                        class="btn btn-outline-primary btn-sm rounded-pill px-3 transition-btn">
+                                            <i class="fa-solid fa-pen-to-square me-1"></i> تعديل
+                                        </a>
+
+                                        <!-- زر الإلغاء -->
+                                        <a href="{% url 'cancel_booking' booking.id %}" 
+                                        onclick="return confirm('هل أنت متأكد تماماً من رغبتك في إلغاء هذا الحجز؟ لا يمكن التراجع عن هذا الإجراء.');" 
+                                        class="btn btn-outline-danger btn-sm rounded-pill px-3 transition-btn">
+                                            <i class="fa-solid fa-trash-can me-1"></i> إلغاء
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-light text-center py-3">
+                <small class="text-muted">لأي استفسارات بخصوص تعديل الحجز، يرجى التواصل مع الإدارة.</small>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="row justify-content-center">
+            <div class="col-md-8 text-center">
+                <div class="card border-0 shadow-sm py-5 rounded-4">
+                    <div class="card-body">
+                        <div class="mb-4 text-muted opacity-50">
+                            <i class="fa-solid fa-suitcase-rolling fa-5x"></i>
+                        </div>
+                        <h3 class="fw-bold mb-3">لا توجد حجوزات نشطة</h3>
+                        <p class="text-muted mb-4">لم تقم بإجراء أي حجز حتى الآن. استعرض غرفنا الفاخرة واحجز إقامتك القادمة.</p>
+                        <a href="{% url 'rooms' %}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm">
+                            <i class="fa-solid fa-magnifying-glass me-2"></i> تصفح الغرف
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+
+
+{% endblock %}

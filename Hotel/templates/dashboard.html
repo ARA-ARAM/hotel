@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container admin-panel" style="padding: 40px 0;">
+    
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2 style="color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">لوحة التحكم</h2>
+    </div>
+
+    <div class="row" style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px;">
+        <div class="card" style="width: 250px; text-align: center; background-color: var(--card-bg);">
+            <i class="fas fa-bed" style="font-size: 40px; color: var(--primary-color); margin-bottom: 10px;"></i>
+            <h3>{{ total_rooms }}</h3>
+            <p>عدد الغرف</p>
+        </div>
+        <div class="card" style="width: 250px; text-align: center; background-color: var(--card-bg);">
+            <i class="fas fa-calendar-check" style="font-size: 40px; color: var(--primary-color); margin-bottom: 10px;"></i>
+            <h3>{{ total_bookings }}</h3>
+            <p>إجمالي الحجوزات</p>
+        </div>
+        <div class="card" style="width: 250px; text-align: center; background-color: var(--card-bg);">
+            <i class="fas fa-envelope" style="font-size: 40px; color: var(--primary-color); margin-bottom: 10px;"></i>
+            <h3>{{ total_messages }}</h3>
+            <p>الرسائل الواردة</p>
+        </div>
+    </div>
+
+    <div class="card" style="background-color: var(--card-bg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0;">قائمة الغرف</h3>
+            <a href="{% url 'add_room' %}" class="btn-main" style="font-size: 14px;">+ إضافة غرفة جديدة</a>
+        </div>
+        
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>الصورة</th>
+                    <th>الاسم</th>
+                    <th>السعر</th>
+                    <th>النوع</th>
+                    <th>تحكم</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in rooms %}
+                <tr>
+                    <td>
+                        {% if room.image %}
+                        <img src="{{ room.image.url }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                        {% endif %}
+                    </td>
+                    <td>{{ room.name }}</td>
+                    <td>{{ room.price }} $</td>
+                    <td>{{ room.get_room_type_display }}</td>
+                    <td>
+                        <a href="{% url 'edit_room' room.id %}" style="color: #2ecc71; margin-left: 10px;"><i class="fas fa-edit"></i></a>
+                        <a href="{% url 'delete_room' room.id %}" style="color: #e74c3c;" onclick="return confirm('حذف نهائي؟')"><i class="fas fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="background-color: var(--card-bg);">
+        <h3>آخر الحجوزات</h3>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>العميل</th>
+                    <th>الغرفة</th>
+                    <th>الدخول</th>
+                    <th>الخروج</th>
+                    <th>تاريخ الحجز</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings|slice:":5" %}
+                <tr>
+                    <td>{{ booking.user.username }}</td>
+                    <td>{{ booking.room.name }}</td>
+                    <td>{{ booking.check_in }}</td>
+                    <td>{{ booking.check_out }}</td>
+                    <td>{{ booking.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">لا توجد حجوزات بعد</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}
