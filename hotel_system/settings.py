@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-vh1l%fr66_y_t8-r-b19_45v=-rss8$ix*23-wl)918518r6fo
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 # Avoid warnings about auto-created PKs
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
