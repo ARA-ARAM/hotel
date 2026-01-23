@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 import os
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,12 +22,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-vh1l%fr66_y_t8-r-b19_45v=-rss8$ix*23-wl)918518r6fo'
+def get_env_setting(name, default=None, required=False):
+    val = os.environ.get(name, default)
+    if required and not val:
+        raise ImproperlyConfigured(f"Missing required environment variable: {name}")
+    return val
+
+SECRET_KEY = get_env_setting('DJANGO_SECRET_KEY', 'django-insecure-placeholder-for-dev')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = get_env_setting('DJANGO_DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = ['*']
+# Configure hosts from environment (comma-separated). Use '*' for all hosts only if explicitly set.
+raw_allowed = get_env_setting('ALLOWED_HOSTS', '*')
+ALLOWED_HOSTS = [h.strip() for h in raw_allowed.split(',') if h.strip()]
 
 # Avoid warnings about auto-created PKs
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -128,3 +137,17 @@ LOGIN_REDIRECT_URL = 'home'
 STATIC_URL = 'static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# Security-related settings for production
+# CSRF trusted origins: comma-separated list like 'https://example.com,https://sub.example.com'
+raw_csrf_trusted = get_env_setting('CSRF_TRUSTED_ORIGINS', '')
+CSRF_TRUSTED_ORIGINS = [u.strip() for u in raw_csrf_trusted.split(',') if u.strip()]
+
+# Secure cookies and SSL redirect (can be toggled via env)
+SESSION_COOKIE_SECURE = get_env_setting('SESSION_COOKIE_SECURE', 'True') == 'True'
+CSRF_COOKIE_SECURE = get_env_setting('CSRF_COOKIE_SECURE', 'True') == 'True'
+SECURE_SSL_REDIRECT = get_env_setting('SECURE_SSL_REDIRECT', 'True') == 'True'
+SECURE_HSTS_SECONDS = int(get_env_setting('SECURE_HSTS_SECONDS', '31536000'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = get_env_setting('SECURE_HSTS_INCLUDE_SUBDOMAINS', 'True') == 'True'
+SECURE_HSTS_PRELOAD = get_env_setting('SECURE_HSTS_PRELOAD', 'True') == 'True'
+X_FRAME_OPTIONS = get_env_setting('X_FRAME_OPTIONS', 'DENY')
