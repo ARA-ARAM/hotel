@@ -14,6 +14,12 @@ from pathlib import Path
 import os
 from django.core.exceptions import ImproperlyConfigured
 
+# Optionally support parsing DATABASE_URL (install dj-database-url in production)
+try:
+    import dj_database_url  # type: ignore
+except Exception:
+    dj_database_url = None
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -34,7 +40,7 @@ SECRET_KEY = get_env_setting('DJANGO_SECRET_KEY', 'django-insecure-placeholder-f
 DEBUG = get_env_setting('DJANGO_DEBUG', 'False') == 'True'
 
 # Configure hosts from environment (comma-separated). Use '*' for all hosts only if explicitly set.
-raw_allowed = get_env_setting('ALLOWED_HOSTS', '*')
+raw_allowed = get_env_setting('ALLOWED_HOSTS', 'localhost,127.0.0.1')
 ALLOWED_HOSTS = [h.strip() for h in raw_allowed.split(',') if h.strip()]
 
 # Avoid warnings about auto-created PKs
@@ -95,6 +101,13 @@ DATABASES = {
     }
 }
 
+# If a DATABASE_URL is provided in the environment, use it (e.g., Postgres on Render)
+database_url = get_env_setting('DATABASE_URL', '')
+if database_url and dj_database_url:
+    DATABASES['default'] = dj_database_url.parse(database_url, conn_max_age=600)
+elif database_url and not dj_database_url:
+    raise ImproperlyConfigured('DATABASE_URL is set but dj-database-url is not installed')
+
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -135,6 +148,7 @@ LOGIN_REDIRECT_URL = 'home'
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
@@ -151,3 +165,18 @@ SECURE_HSTS_SECONDS = int(get_env_setting('SECURE_HSTS_SECONDS', '31536000'))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = get_env_setting('SECURE_HSTS_INCLUDE_SUBDOMAINS', 'True') == 'True'
 SECURE_HSTS_PRELOAD = get_env_setting('SECURE_HSTS_PRELOAD', 'True') == 'True'
 X_FRAME_OPTIONS = get_env_setting('X_FRAME_OPTIONS', 'DENY')
+
+# Basic logging to help troubleshoot production errors
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'WARNING',
+    },
+}
