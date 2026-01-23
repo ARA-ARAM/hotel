@@ -39,9 +39,25 @@ SECRET_KEY = get_env_setting('DJANGO_SECRET_KEY', 'django-insecure-placeholder-f
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = get_env_setting('DJANGO_DEBUG', 'False') == 'True'
 
-# Configure hosts from environment (comma-separated). Use '*' for all hosts only if explicitly set.
+# Configure hosts from environment (comma-separated). Use safe defaults for local dev.
+def _normalize_host(h: str) -> str:
+    h = h.strip()
+    if not h:
+        return ''
+    # If someone passed a scheme like https://host or https//host (missing colon), extract host
+    if h.startswith('http://') or h.startswith('https://'):
+        return h.split('://', 1)[1].split('/')[0]
+    if h.startswith('http//') or h.startswith('https//'):
+        # common typo without colon
+        return h.split('//', 1)[1].split('/')[0]
+    return h
+
 raw_allowed = get_env_setting('ALLOWED_HOSTS', 'localhost,127.0.0.1')
-ALLOWED_HOSTS = [h.strip() for h in raw_allowed.split(',') if h.strip()]
+ALLOWED_HOSTS = []
+for part in raw_allowed.split(','):
+    nh = _normalize_host(part)
+    if nh:
+        ALLOWED_HOSTS.append(nh)
 
 # Avoid warnings about auto-created PKs
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -154,8 +170,29 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Security-related settings for production
 # CSRF trusted origins: comma-separated list like 'https://example.com,https://sub.example.com'
+# CSRF_TRUSTED_ORIGINS: accept comma-separated values and correct common mistakes
+def _normalize_origin(o: str) -> str:
+    o = o.strip()
+    if not o:
+        return ''
+    # fix missing colon after https or http (e.g., https//example.com)
+    if o.startswith('https//'):
+        o = 'https://' + o[len('https//'):]
+    if o.startswith('http//'):
+        o = 'http://' + o[len('http//'):]
+    # if user provided host without scheme, default to https
+    if not (o.startswith('http://') or o.startswith('https://')):
+        o = 'https://' + o
+    # strip trailing slashes
+    o = o.rstrip('/')
+    return o
+
 raw_csrf_trusted = get_env_setting('CSRF_TRUSTED_ORIGINS', '')
-CSRF_TRUSTED_ORIGINS = [u.strip() for u in raw_csrf_trusted.split(',') if u.strip()]
+CSRF_TRUSTED_ORIGINS = []
+for part in raw_csrf_trusted.split(','):
+    no = _normalize_origin(part)
+    if no:
+        CSRF_TRUSTED_ORIGINS.append(no)
 
 # Secure cookies and SSL redirect (can be toggled via env)
 SESSION_COOKIE_SECURE = get_env_setting('SESSION_COOKIE_SECURE', 'True') == 'True'
