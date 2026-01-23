@@ -12,13 +12,6 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 import os
-from django.core.exceptions import ImproperlyConfigured
-
-# Optionally support parsing DATABASE_URL (install dj-database-url in production)
-try:
-    import dj_database_url  # type: ignore
-except Exception:
-    dj_database_url = None
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -28,36 +21,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-def get_env_setting(name, default=None, required=False):
-    val = os.environ.get(name, default)
-    if required and not val:
-        raise ImproperlyConfigured(f"Missing required environment variable: {name}")
-    return val
-
-SECRET_KEY = get_env_setting('DJANGO_SECRET_KEY', 'django-insecure-placeholder-for-dev')
+SECRET_KEY = 'django-insecure-vh1l%fr66_y_t8-r-b19_45v=-rss8$ix*23-wl)918518r6fo'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = get_env_setting('DJANGO_DEBUG', 'False') == 'True'
+DEBUG = False
 
-# Configure hosts from environment (comma-separated). Use safe defaults for local dev.
-def _normalize_host(h: str) -> str:
-    h = h.strip()
-    if not h:
-        return ''
-    # If someone passed a scheme like https://host or https//host (missing colon), extract host
-    if h.startswith('http://') or h.startswith('https://'):
-        return h.split('://', 1)[1].split('/')[0]
-    if h.startswith('http//') or h.startswith('https//'):
-        # common typo without colon
-        return h.split('//', 1)[1].split('/')[0]
-    return h
-
-raw_allowed = get_env_setting('ALLOWED_HOSTS', 'localhost,127.0.0.1')
-ALLOWED_HOSTS = []
-for part in raw_allowed.split(','):
-    nh = _normalize_host(part)
-    if nh:
-        ALLOWED_HOSTS.append(nh)
+ALLOWED_HOSTS = ['*']
 
 # Avoid warnings about auto-created PKs
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -117,13 +86,6 @@ DATABASES = {
     }
 }
 
-# If a DATABASE_URL is provided in the environment, use it (e.g., Postgres on Render)
-database_url = get_env_setting('DATABASE_URL', '')
-if database_url and dj_database_url:
-    DATABASES['default'] = dj_database_url.parse(database_url, conn_max_age=600)
-elif database_url and not dj_database_url:
-    raise ImproperlyConfigured('DATABASE_URL is set but dj-database-url is not installed')
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -164,56 +126,6 @@ LOGIN_REDIRECT_URL = 'home'
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-# Security-related settings for production
-# CSRF trusted origins: comma-separated list like 'https://example.com,https://sub.example.com'
-# CSRF_TRUSTED_ORIGINS: accept comma-separated values and correct common mistakes
-def _normalize_origin(o: str) -> str:
-    o = o.strip()
-    if not o:
-        return ''
-    # fix missing colon after https or http (e.g., https//example.com)
-    if o.startswith('https//'):
-        o = 'https://' + o[len('https//'):]
-    if o.startswith('http//'):
-        o = 'http://' + o[len('http//'):]
-    # if user provided host without scheme, default to https
-    if not (o.startswith('http://') or o.startswith('https://')):
-        o = 'https://' + o
-    # strip trailing slashes
-    o = o.rstrip('/')
-    return o
-
-raw_csrf_trusted = get_env_setting('CSRF_TRUSTED_ORIGINS', '')
-CSRF_TRUSTED_ORIGINS = []
-for part in raw_csrf_trusted.split(','):
-    no = _normalize_origin(part)
-    if no:
-        CSRF_TRUSTED_ORIGINS.append(no)
-
-# Secure cookies and SSL redirect (can be toggled via env)
-SESSION_COOKIE_SECURE = get_env_setting('SESSION_COOKIE_SECURE', 'True') == 'True'
-CSRF_COOKIE_SECURE = get_env_setting('CSRF_COOKIE_SECURE', 'True') == 'True'
-SECURE_SSL_REDIRECT = get_env_setting('SECURE_SSL_REDIRECT', 'True') == 'True'
-SECURE_HSTS_SECONDS = int(get_env_setting('SECURE_HSTS_SECONDS', '31536000'))
-SECURE_HSTS_INCLUDE_SUBDOMAINS = get_env_setting('SECURE_HSTS_INCLUDE_SUBDOMAINS', 'True') == 'True'
-SECURE_HSTS_PRELOAD = get_env_setting('SECURE_HSTS_PRELOAD', 'True') == 'True'
-X_FRAME_OPTIONS = get_env_setting('X_FRAME_OPTIONS', 'DENY')
-
-# Basic logging to help troubleshoot production errors
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-        },
-    },
-    'root': {
-        'handlers': ['console'],
-        'level': 'WARNING',
-    },
-}
