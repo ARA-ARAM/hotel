@@ -7,7 +7,7 @@ urlpatterns = [
     path('rooms/', views.room_list, name='rooms'),
     path('services/', views.service_list, name='services'),
     path('gallery/', views.gallery, name='gallery'),
-    # path('contact/', views.contact, name='contact'),
+    path('contact/', views.contact, name='contact'),
     
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='home'), name='logout'),

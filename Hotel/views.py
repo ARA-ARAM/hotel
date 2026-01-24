@@ -31,21 +31,21 @@ def gallery(request):
     rooms = Room.objects.all()
     return render(request, 'gallery.html', {'rooms': rooms})
 
-# def contact(request):
-#     if request.method == 'POST':
-#         form = ContactForm(request.POST)
-#         if form.is_valid():
-#             ContactMessage.objects.create(
-#                 name=form.cleaned_data['name'],
-#                 email=form.cleaned_data['email'],
-#                 subject=form.cleaned_data.get('subject',''),
-#                 message=form.cleaned_data['message']
-#             )
-#             messages.success(request, 'تم إرسال رسالتك بنجاح!')
-#             return redirect('contact')
-#     else:
-#         form = ContactForm()
-#     return render(request, 'contact.html', {'form': form})
+def contact(request):
+    if request.method == 'POST':
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            ContactMessage.objects.create(
+                name=form.cleaned_data['name'],
+                email=form.cleaned_data['email'],
+                subject=form.cleaned_data.get('subject', ''),
+                message=form.cleaned_data['message']
+            )
+            messages.success(request, 'تم إرسال رسالتك بنجاح!')
+            return redirect('contact')
+    else:
+        form = ContactForm()
+    return render(request, 'contact.html', {'form': form})
 
 
 @login_required(login_url="login")

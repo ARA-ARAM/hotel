@@ -5,6 +5,7 @@
 
 {% block content %}
 
+
 <div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
     <div class="row w-100 justify-content-center">
         <div class="col-md-6 col-lg-5">
@@ -51,7 +52,7 @@
                                 {% endif %}
                             </div>
                         {% endfor %}
-
+                        {% csrf_token %}
                         <div class="d-grid gap-2 mt-5">
                             <button type="submit" class="btn btn-primary btn-lg shadow-sm fw-bold">
                                 تسجيل الدخول <i class="fa-solid fa-arrow-left me-2"></i>
